@@ -15,7 +15,7 @@
 
 Инструкция:
 
-1) клонируйте репозиторий на свой компьютер: git clone https://github.com
+1) клонируйте репозиторий на свой компьютер: git clone [https://github.com](https://github.com/ashalyakhinaa-alt/G2-Excercises-based-on-text-generator-.git)
 
 2) получите свой ключ авторизации по инструкции: https://developers.sber.ru/docs/ru/gigachat/api/reference/rest/post-token
 
