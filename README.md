@@ -49,7 +49,8 @@ API	FastAPI
 bash
 git clone https://github.com/ashalyakhinaa-alt/G2-Excercises-based-on-text-generator-.git
 cd G2-Excercises-based-on-text-generator-/task-generator/task-generator
-3. Виртуальное окружение и зависимости
+
+2. Виртуальное окружение и зависимости
 
 
 bash
@@ -57,7 +58,7 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-4. Ключ GigaChat
+3. Ключ GigaChat
 
 Получи ключ авторизации по инструкции Сбера и передай его приложению через переменную окружения:
 
@@ -71,7 +72,7 @@ bash
 python -m streamlit run app.py
 
 
-6. Запуск API
+5. Запуск API
 
 bash
 uvicorn main:app --reload --port 8000
