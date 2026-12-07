@@ -30,7 +30,7 @@ API	FastAPI
 Генерация упражнений	GigaChat API (Сбер)
 Язык	Python 3.10
 
-
+```text
 Структура репозитория
 ├── task-generator/task-generator/   # код приложения (app.py и модули)
 ├── 01_Карточка_проекта.md           # паспорт проекта
