@@ -99,22 +99,28 @@ PROMPTS = {
 
 Правила:
 1. В каждом предложении должен быть ровно ОДИН пропуск,
-   обозначенный символом □. Два и более пропуска в одном
-   предложении недопустимы.
-2. Пропуск заменяет слово целиком, в той форме, в которой оно
-   стоит в предложении. К символу □ нельзя ничего приписывать:
-   никаких окончаний (-ing, -ed, -s и т.п.), букв или частей слова
-   ни до, ни после пропуска.
-   Неправильно: "Someone was □ing on his door."
-   Правильно: "Someone was □ on his door."
-3. Пропущенные слова должны быть разными.
-4. В поле "answer" укажи пропущенное слово в начальной
+   обозначенный символом □.
+2. Пропуск это ровно ОДНО слово. Существительное, прилагательное, глагол или наречие. Словосочетания, фразовые глаголы
+   (например, "pull off"), устойчивые выражения и названия из нескольких
+   слов в пропуск НЕ ставь.
+3. Пропуск заменяет слово целиком, в той форме, в которой оно стоит
+   в предложении. К символу □ нельзя приписывать окончания или буквы
+   (неправильно: "□ing", правильно: "□"). Слова, стоящие рядом с пропуском,
+   в ответ не входят: не включай их в "sentence_answer".
+4. Не ставь в пропуск имена собственные (имена людей, названия городов,
+   стран, организаций, наград, фильмов и т.п.) и числа.
+5. Не копируй предложения из текста слово в слово: перефразируй их
+   (измени структуру предложения или подбери синонимы), сохраняя смысл
+   и факты текста.
+6. Пропущенные слова должны быть разными.
+7. Не используй символ подчёркивания "_" ни в предложениях, ни в ответах.
+8. В поле "sentence_answer" укажи пропущенное слово в начальной
    (словарной) форме: существительные в единственном числе,
    прилагательные и наречия в базовой форме, глаголы в форме
    "to + инфинитив" (например, "to knock").
-5. В поле "sentence_answer" укажи слово ровно в той форме,
-   которую нужно вписать в пропуск, чтобы предложение было верным
-   (например, "knocking").
+9. В поле "pos" укажи часть речи этого слова в данном предложении:
+   "noun", "verb", "adjective" или "adverb". Слова других частей речи
+   в пропуск не ставь.
 Не изменяй смысл исходного текста.
 
 Верни только валидный JSON следующей структуры:
@@ -123,8 +129,8 @@ PROMPTS = {
   "questions": [
     {
       "sentence": "Someone was □ on his door.",
-      "answer": "to knock",
-      "sentence_answer": "knocking"
+      "sentence_answer": "knocking",
+      "pos": "verb"
     }
   ]
 }
@@ -144,7 +150,8 @@ Not Stated — в тексте недостаточно информации,
 Распредели категории между вопросами.
 Не используй утверждения, которые можно оценить неоднозначно.
 Для каждого утверждения укажи правильную категорию.
-Не добавляй сведения извне текста.
+Cведения извне текста или придуманную информацию можно добавлять ТОЛЬКО для утверждения с ответом Not Stated.
+Среди утверждений должно быть как минимум два каждого вида: True, False, Not Stated.
 
 Верни только валидный JSON следующей структуры:
 {
@@ -164,7 +171,7 @@ STRUCTURE = {
     1: ("questions", ["question", "answer"]),
     2: ("questions", ["question", "options", "answer"]),
     3: ("pairs", ["term", "definition"]),
-    4: ("questions", ["sentence", "answer", "sentence_answer"]),
+    4: ("questions", ["sentence", "sentence_answer", "pos"]),
     5: ("questions", ["statement", "answer"]),
 }
 
@@ -272,7 +279,7 @@ def _clean_json(raw):
     return raw.strip()
 
 
-def _check_structure(exercise, exercise_type):
+def _check_structure(exercise, exercise_type, source_text=None):
     """Проверяет, что в ответе есть нужный список и нужные поля. Иначе ValueError."""
     if not isinstance(exercise, dict):
         raise ValueError("Ответ модели не является JSON-объектом.")
@@ -305,12 +312,24 @@ def _check_structure(exercise, exercise_type):
             raise ValueError("Термины или определения повторяются.")
 
     if exercise_type == 4:
+        normalized_source = None
+        if source_text is not None:
+            normalized_source = " ".join(source_text.replace("_", " ").lower().split())
+
         for i, item in enumerate(items, 1):
             sentence = item["sentence"]
+            form = item["sentence_answer"].strip()
+
             if sentence.count("□") != 1:
                 raise ValueError(f"В предложении {i} должен быть ровно один пропуск □.")
             if re.search(r"[A-Za-z]□|□[A-Za-z]", sentence):
                 raise ValueError(f"В предложении {i} к пропуску приписаны буквы или окончание.")
+            if "_" in sentence or "_" in form:
+                raise ValueError(f"В задании {i} есть символ подчёркивания.")
+            if len(form.split()) != 1:
+                raise ValueError(f"В задании {i} пропуск должен быть ровно одним словом.")
+            if item["pos"] not in ("noun", "verb", "adjective", "adverb"):
+                raise ValueError(f"В задании {i} неподходящая часть речи.")
 
     if exercise_type == 5:
         for i, item in enumerate(items, 1):
@@ -369,6 +388,15 @@ def generate_exercise(text, exercise_type):
 
     raise ValueError(f"Не удалось получить корректное упражнение: {last_error}")
 
+def to_base_form(word, pos):
+    """
+    Начальная форма слова с помощью лемматизатора (библиотека simplemma).
+    Глаголы возвращаются в виде «to + инфинитив», остальные слова в словарной форме.
+    """
+    from simplemma import lemmatize          # импорт здесь, чтобы остальные типы работали и без неё
+
+    lemma = lemmatize(word.strip().lower(), lang="en")
+    return f"to {lemma}" if pos == "verb" else lemma
 
 def to_contract(exercise):
     """Переводит ответ модели в формат контракта: список {question, options, answer}."""
@@ -399,8 +427,8 @@ def to_contract(exercise):
         })
 
     elif t == 4:
-        # «Банк слов»: начальные формы слов вперемешку (одинаковый список у всех заданий)
-        words = [q["answer"].strip() for q in exercise["questions"]]
+        # «Банк слов»: начальные формы слов (их даёт лемматизатор) вперемешку.
+        words = [to_base_form(q["sentence_answer"], q["pos"]) for q in exercise["questions"]]
         bank = words[:]
         for _ in range(10):                  # перемешиваем так, чтобы порядок не совпал с предложениями
             random.shuffle(bank)
