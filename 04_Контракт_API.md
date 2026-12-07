@@ -230,15 +230,55 @@
 **Нужен ли индикатор загрузки в интерфейсе:** да
 
 
+## Эндпоинт
+
+**Адрес:** (http://127.0.0.1:8000/docs#/Авторизация/register)
+**Метод:** POST  
+
+## Запрос
+
+```json
+{
+  {
+  "username": "anna_k",
+  "password": "correct-horse-battery",
+  "email": "anna@example.com",
+  "first_name": "Anna",
+  "last_name": "Karenina"
+}
+}
+```
+
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|---|
+|username |string | да  | логин |
+|password |string | да  |пароль |
+|email |string | да  |почта |
+|first_name |string | да  |имя |
+|last_name |string | да  |фамилия |
+
+
+## Ответ при успехе
+
+```json
+{
+  "username": "anna_k",
+  "name": "Anna Karenina",
+  "email": "anna@example.com"
+}
+```
+
+## Ответ при ошибке
+
+```json
+422: Error: Unprocessable Content
+
+```
+
+
 ## Замена на модель
 
 **Дата замены:**  07.12.2026
 **Что изменилось в коде:** вызывается `generate_exercises` из `generator.py` с моделью GigaChat
 **Потребовались ли правки интерфейса:** нет  
 
-
-
-
-| Версия | Дата | Что изменилось | Обоснование | Кто согласовал |
-|---|---|---|---|---|
-| 1.0 | | первая фиксация | — | |
