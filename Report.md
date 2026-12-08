@@ -157,7 +157,7 @@
 4. **База данных SQLite.** Используется для хранения истории генераций зарегистрированных пользователей.  
 5. **Модуль авторизации.** Реализован с использованием библиотеки streamlit-authenticator и обеспечивает регистрацию, вход и выход пользователей.
 
-![][image1]
+<img width="974" height="677" alt="image" src="https://github.com/user-attachments/assets/3b8f5681-8817-4a55-b80c-558e903f02e1" />
 
 При выборе нескольких типов упражнений интерфейс последовательно вызывает функцию генерации для каждого выбранного типа. Полученные результаты объединяются в общий словарь и передаются соответствующим компонентам отображения.
 
@@ -197,9 +197,10 @@
 *   "length": 633,  
 *   "is\_english": true,  
 *   "reason": null  
-* }  
-* **Ошибки:**   
-* ![][image2]
+* }
+  
+**Ошибки:**   
+<img width="907" height="499" alt="image" src="https://github.com/user-attachments/assets/5b8f8c02-e3e0-4a05-b5e5-36e03cc2e7d6" />
 
 Другие эндпоинты доступны в файле “Контракт API”
 
@@ -246,19 +247,19 @@ LIMIT 20;
 * **Страницы и компоненты:** выбор уровня; выбор готового текста или поле для своего; выбор одного или нескольких типов упражнений; блок упражнений с полями для ответов; результат с числом правильных ответов, а также неверными ответами и правильными вариантами.  
 * **Скриншоты:** 
 
-![][image3]
+<img width="903" height="660" alt="image" src="https://github.com/user-attachments/assets/642bebed-84db-452a-a75d-804ed63a6d65" />
 
 *Ввод текста*
 
-![][image4]
+<img width="706" height="550" alt="image" src="https://github.com/user-attachments/assets/c378395f-e512-4e6f-af3a-70941e502d06" />
 
 *Типы упражнений*
 
-![][image5]
+<img width="980" height="624" alt="image" src="https://github.com/user-attachments/assets/48365ee5-575e-4c0b-9b7a-8d06fd6e8f9a" />
 
 *Сгенерированное задание*
 
-![][image6]
+<img width="788" height="679" alt="image" src="https://github.com/user-attachments/assets/9ccf4db3-e057-4a77-8058-edc5d114ddeb" />
 
 *Возможность проверки ответов*
 
