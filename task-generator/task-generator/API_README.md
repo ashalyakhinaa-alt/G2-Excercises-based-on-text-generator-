@@ -91,10 +91,4 @@ tests/             test_grading.py, test_storage.py, test_api.py
 * Поведение, отличающееся от Streamlit: у `langdetect` зафиксирован `seed`, чтобы определение
   языка было стабильным.
 
-## Тесты
 
-```bash
-python -m pip install pytest httpx
-pytest tests/
-```
-`test_grading.py` и `test_storage.py` не требуют FastAPI; `test_api.py` — сквозные тесты HTTP.
